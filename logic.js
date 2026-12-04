@@ -21,32 +21,32 @@ const PRONTOS = {
   frutas: {
     nome: "Bolo de Frutas",
     serve: "Serve 25 pessoas",
-    foto: "imgs/frutas.jpeg",
+    foto: "imgs/frutas.webp",
     desc: "Morango, uva e pêssego com maçã do amor, frutas caramelizadas e arabesco de caramelo."
   },
   bento: {
     nome: "Bento Cake",
     serve: "Bolinho individual",
-    foto: "imgs/bento.jpeg",
+    foto: "imgs/bento.webp",
     desc: "Bolinho surpresa com 2 recheios, chantilly e papel de arroz personalizado."
   },
   pacoca: {
     nome: "Bolo Paçoca",
     serve: "Serve 20 pessoas",
-    foto: "imgs/paçoca.jpeg",
+    foto: "imgs/pacoca.webp",
     desc: "Creme de paçoca e mousse de doce de leite, com farofa e amendoim crocante."
   }
 };
 
 const FORMATOS = {
   Redondo: {
-    foto: "imgs/bolo redondo.jpeg",
+    foto: "imgs/bolo-redondo.webp",
     tamanhos: [
       ["10", "20 cm"], ["20", "24 cm"], ["25", "27 cm"], ["40", "30 cm"], ["50", "34 cm"]
     ]
   },
   Retangular: {
-    foto: "imgs/formaRetan.jpeg",
+    foto: "imgs/bolo-retangular.webp",
     tamanhos: [
       ["25", "27 x 18 cm"], ["30", "30 x 20 cm"], ["40", "34 x 22 cm"],
       ["50", "37 x 25 cm"], ["70", "37 x 31 cm"], ["110", "37 x 50 cm"]
