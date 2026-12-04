@@ -414,6 +414,12 @@ button {
   color-scheme: dark;
 }
 
+.dica-data {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
 /* ---------- MONTE O SEU ---------- */
 
 .progresso {
@@ -704,6 +710,10 @@ button {
 .item-data {
   font-size: 16px;
   color: var(--texto-suave);
+}
+
+.aviso-item {
+  margin: 0 18px;
 }
 
 .item-pedido .resumo {
