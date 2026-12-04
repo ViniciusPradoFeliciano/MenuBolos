@@ -8,6 +8,12 @@
 const TELEFONE = "5519981409015";
 const CHAVE_PEDIDO = "laraBolosPedido";
 
+// Horário limite para pedir entrega no mesmo dia.
+// Depois desta hora (horário de Brasília), o dia de hoje fica
+// bloqueado e só dá para escolher a partir de amanhã.
+const HORA_LIMITE = 19; // 19 = 19h00
+const FUSO = "America/Sao_Paulo";
+
 // ------------------------
 // DADOS DO CARDÁPIO
 // ------------------------
@@ -142,11 +148,52 @@ function criar(tag, attrs = {}, filhos = []) {
   return el;
 }
 
-function hojeISO() {
-  const d = new Date();
-  const mes = String(d.getMonth() + 1).padStart(2, "0");
-  const dia = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mes}-${dia}`;
+// Data e hora de agora no horário de Brasília,
+// não importa o fuso que está no celular da pessoa.
+function agoraBrasilia() {
+  const partes = {};
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: FUSO, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit"
+  }).formatToParts(new Date()).forEach((p) => { partes[p.type] = p.value; });
+  return { ano: Number(partes.year), mes: Number(partes.month), dia: Number(partes.day), hora: Number(partes.hour) % 24 };
+}
+
+function paraISO(ano, mes, dia) {
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  return d.toISOString().slice(0, 10);
+}
+
+function hojeEncerrado() {
+  return agoraBrasilia().hora >= HORA_LIMITE;
+}
+
+// Primeiro dia que ainda aceita pedido.
+function primeiroDiaISO() {
+  const a = agoraBrasilia();
+  return paraISO(a.ano, a.mes, a.dia + (a.hora >= HORA_LIMITE ? 1 : 0));
+}
+
+// Texto que aparece embaixo do campo de data.
+function textoHorarioLimite() {
+  return hojeEncerrado()
+    ? `Pedidos para hoje encerrados às ${HORA_LIMITE}h. Escolha a partir de amanhã.`
+    : `Para entregar hoje, faça o pedido até as ${HORA_LIMITE}h.`;
+}
+
+// Diz o que está errado com a data, ou "" se está tudo certo.
+function problemaData(iso) {
+  if (!iso) return "Escolha o dia da entrega";
+  if (iso >= primeiroDiaISO()) return "";
+  const a = agoraBrasilia();
+  const hoje = paraISO(a.ano, a.mes, a.dia);
+  if (iso === hoje) return `Pedidos para hoje encerrados às ${HORA_LIMITE}h. Escolha a partir de amanhã`;
+  return "Esse dia já passou. Escolha outro dia";
+}
+
+function prepararCampoData(idCampo, idDica) {
+  $(idCampo).min = primeiroDiaISO();
+  $(idDica).textContent = textoHorarioLimite();
 }
 
 function formatarData(iso) {
@@ -227,15 +274,16 @@ function desenharPronto() {
   $("prontoFoto").alt = bolo.nome;
   $("prontoNome").textContent = bolo.nome;
   $("prontoDesc").textContent = `${bolo.serve}. ${bolo.desc}`;
-  $("prontoData").min = hojeISO();
+  prepararCampoData("prontoData", "prontoDica");
   $("prontoAviso").hidden = true;
   $("prontoConfirmar").textContent = editando !== null ? "Salvar mudança" : "Colocar no pedido";
 }
 
 $("prontoConfirmar").addEventListener("click", () => {
   const data = $("prontoData").value;
-  if (!data) {
-    $("prontoAviso").textContent = "Escolha o dia da entrega para continuar.";
+  const problema = problemaData(data);
+  if (problema) {
+    $("prontoAviso").textContent = problema + ".";
     $("prontoAviso").hidden = false;
     $("prontoData").focus();
     return;
@@ -304,7 +352,7 @@ function oQueFalta() {
   if (m.etapa === 2 && m.recheios.length === 0) return "Escolha pelo menos 1 recheio";
   if (m.etapa === 3 && !m.cobertura) return "Escolha a cobertura";
   if (m.etapa === 3 && !m.decoracao) return "Escolha a decoração";
-  if (m.etapa === 4 && !m.data) return "Escolha o dia da entrega";
+  if (m.etapa === 4) return problemaData(m.data);
   return "";
 }
 
@@ -389,7 +437,7 @@ function desenharMontagem() {
   ));
 
   // etapa 4
-  $("montarData").min = hojeISO();
+  prepararCampoData("montarData", "montarDica");
   $("montarData").value = m.data;
   preencher("resumoMontar", linhasResumo(m).map(linhaResumo));
 
@@ -506,6 +554,9 @@ function desenharPedido() {
           criar("span", { class: "item-data", text: "Entrega: " + formatarData(item.data) })
         ])
       ]),
+      problemaData(item.data)
+        ? criar("p", { class: "aviso aviso-item", text: problemaData(item.data) + ". Toque em Mudar para trocar o dia." })
+        : criar("span"),
       info.desc
         ? criar("p", { class: "item-desc", text: info.desc })
         : criar("dl", { class: "resumo" }, info.linhas.map(linhaResumo))
@@ -587,6 +638,12 @@ function mensagemPedido() {
 
 $("btnEnviar").addEventListener("click", () => {
   if (!pedido.length) return;
+  // a hora pode ter passado das 19h com a página aberta
+  desenharPedido();
+  if (pedido.some((item) => problemaData(item.data))) {
+    avisar("Tem bolo com um dia que não dá mais. Toque em Mudar e escolha outro dia.");
+    return;
+  }
   window.open(linkWhatsApp(mensagemPedido()), "_blank");
 });
 
