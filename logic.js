@@ -112,12 +112,17 @@ function novaMontagem(formato) {
 }
 
 // ------------------------
-// GUARDAR O PEDIDO NO CELULAR
-// (se a pessoa fechar a página, o pedido continua lá)
+// GUARDAR O PEDIDO SÓ ENQUANTO A ABA ESTIVER ABERTA
+// (sessionStorage: sobrevive a recarregar a página, mas some
+// quando a pessoa fecha a aba ou o navegador)
 // ------------------------
 function carregarPedido() {
   try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE_PEDIDO) || "[]");
+    // pedidos antigos ficavam guardados para sempre: limpa
+    localStorage.removeItem(CHAVE_PEDIDO);
+  } catch (e) { /* sem armazenamento */ }
+  try {
+    const salvo = JSON.parse(sessionStorage.getItem(CHAVE_PEDIDO) || "[]");
     return Array.isArray(salvo) ? salvo : [];
   } catch (e) {
     return [];
@@ -126,7 +131,7 @@ function carregarPedido() {
 
 function salvarPedido() {
   try {
-    localStorage.setItem(CHAVE_PEDIDO, JSON.stringify(pedido));
+    sessionStorage.setItem(CHAVE_PEDIDO, JSON.stringify(pedido));
   } catch (e) {
     // sem armazenamento: o pedido fica só nesta visita
   }
