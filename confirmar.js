@@ -88,10 +88,12 @@ function aviso(id, texto) {
 }
 
 function mensagemConfirmacao(valor, recado) {
-  let msg = `Olá${pedido.c ? ", " + pedido.c : ""}! Aqui é a Lara.\n\n`;
-  msg += `O valor do seu pedido nº ${pedido.n} é *R$ ${valor}*.\n`;
-  if (recado) msg += `\n${recado}\n`;
-  msg += "\nQualquer dúvida, é só me chamar aqui.";
+  let msg = `Olá${pedido.c ? ", " + pedido.c : ""}! 🎂\nAqui é a Lara, da Lara Bolos.\n\n`;
+  msg += `Conferi sua encomenda com carinho e já tenho o valor:\n\n`;
+  msg += `🧾 *Pedido nº ${pedido.n}*\n`;
+  msg += `💰 Valor: *R$ ${valor}*\n`;
+  if (recado) msg += `\n📝 ${recado}\n`;
+  msg += "\nQualquer dúvida, é só me chamar aqui. Obrigada pela preferência! 💛";
   return msg;
 }
 

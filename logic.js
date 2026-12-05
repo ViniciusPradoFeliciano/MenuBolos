@@ -642,19 +642,20 @@ function novoNumeroPedido() {
 }
 
 function mensagemPedido(numero, nome, linkConfirmar) {
-  let msg = `Olá, Lara! Aqui é ${nome}. Quero fazer este pedido:\n\n`;
-  msg += `*Pedido nº ${numero}*\n\n`;
+  let msg = `Olá, Lara! 👋\nAqui é *${nome}* e quero fazer uma encomenda:\n\n`;
+  msg += `🧾 *Pedido nº ${numero}*\n\n`;
   pedido.forEach((item, i) => {
     const info = infoItem(item);
-    msg += `*Bolo ${i + 1}: ${info.nome}*\n`;
+    msg += `🎂 *Bolo ${i + 1}: ${info.nome}*\n`;
     if (info.serve) msg += `${info.serve}\n`;
     info.linhas.forEach(([rotulo, valor]) => {
-      msg += `${rotulo}: ${valor}\n`;
+      msg += `• ${rotulo}: ${valor}\n`;
     });
-    msg += `Entrega: ${formatarData(item.data)}\n\n`;
+    msg += `📅 Entrega: ${formatarData(item.data)}\n\n`;
   });
-  msg += "Pode me passar o valor?\n\n";
-  msg += `Para a Lara passar o valor:\n${linkConfirmar}`;
+  msg += "Pode me passar o valor? Desde já, agradeço! 😊\n\n";
+  // o link fica sozinho na última linha, sem emoji encostado, para não quebrar
+  msg += `💰 Para a Lara passar o valor, toque aqui:\n${linkConfirmar}`;
   return msg;
 }
 
