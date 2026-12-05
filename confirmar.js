@@ -1,6 +1,6 @@
 // =========================================================
 // Lara Bolos — página de confirmação do pedido
-// O pedido vem no próprio link (depois do "#").
+// O pedido vem no próprio link: confirmar?p=<número>&t=<WhatsApp>&n=<nome>.
 // Só o celular da Lara, ativado uma vez pelo link de ativação,
 // pode confirmar. Nos outros aparece "Aguarde a confirmação da Lara".
 // =========================================================
@@ -13,16 +13,15 @@ const CHAVE_CELULAR = "laraBolosCelular";
 // Para trocar a chave (e desativar os celulares), gere outra e troque este hash.
 const HASH_CHAVE = "30754b366f33e55c3808864346b738f8d9869246ab5b80e9c06729ed988c5605";
 
-const hash = location.hash.replace("#", "");
 let pedido = null;
 
-function lerLink(texto) {
-  const b64 = texto.replace(/-/g, "+").replace(/_/g, "/");
-  const bin = atob(b64);
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  const p = JSON.parse(new TextDecoder().decode(bytes));
-  if (!p || !p.n || !Array.isArray(p.b) || !p.t) throw new Error("pedido inválido");
-  return p;
+// Link: confirmar?p=<número>&t=<WhatsApp>&n=<nome>
+function lerLink() {
+  const q = new URLSearchParams(location.search);
+  const n = (q.get("p") || "").replace(/\D/g, "");
+  const t = (q.get("t") || "").replace(/\D/g, "");
+  if (!n || t.length < 10) throw new Error("pedido inválido");
+  return { n, t, c: (q.get("n") || "").trim() };
 }
 
 function criar(tag, attrs = {}, filhos = []) {
@@ -72,19 +71,8 @@ async function ativar(chave) {
 function mostrarPedido() {
   $("comPedido").hidden = false;
   $("numeroPedido").textContent = `Pedido nº ${pedido.n}`;
-  $("nomeCliente").textContent = `De ${pedido.c || "cliente"}`;
-  $("listaBolos").replaceChildren(...pedido.b.map((bolo) =>
-    criar("article", { class: "item-pedido" }, [
-      criar("div", { class: "item-topo" }, [
-        criar("div", { class: "item-info" }, [
-          criar("h2", { text: bolo.nome }),
-          criar("span", { class: "item-serve", text: bolo.serve || "" }),
-          criar("span", { class: "item-data", text: "Entrega: " + bolo.data })
-        ])
-      ]),
-      criar("dl", { class: "resumo" }, (bolo.linhas || []).map(([r, v]) =>
-        criar("div", {}, [criar("dt", { text: r }), criar("dd", { text: v })])))
-    ])));
+  $("nomeCliente").textContent = `${pedido.c ? "Cliente: " + pedido.c + ". " : ""}Os bolos estão na mensagem do WhatsApp.`;
+  $("tituloConfirmar").textContent = `Confirmar pedido nº ${pedido.n}`;
 }
 
 async function liberarParaLara() {
@@ -100,13 +88,9 @@ function aviso(id, texto) {
 }
 
 function mensagemConfirmacao(valor, recado) {
-  const nome = (pedido.c || "").split(" ")[0];
-  let msg = `Olá${nome ? ", " + nome : ""}! Aqui é a Lara.\n\n`;
-  msg += `*Seu pedido nº ${pedido.n} está confirmado!*\n\n`;
-  pedido.b.forEach((bolo, i) => {
-    msg += `Bolo ${i + 1}: ${bolo.nome} (entrega ${bolo.data})\n`;
-  });
-  msg += `\n*Valor: R$ ${valor}*\n`;
+  let msg = `Olá${pedido.c ? ", " + pedido.c : ""}! Aqui é a Lara.\n\n`;
+  msg += `*Seu pedido nº ${pedido.n} está confirmado!*\n`;
+  msg += `*Valor: R$ ${valor}*\n`;
   if (recado) msg += `\n${recado}\n`;
   msg += "\nObrigada pela preferência!";
   return msg;
@@ -134,7 +118,7 @@ if (ativarNoLink) {
   ativar(chave.replace(/[^A-Za-z0-9]/g, ""));
 } else {
   try {
-    pedido = lerLink(hash);
+    pedido = lerLink();
     mostrarPedido();
     liberarParaLara();
   } catch (e) {
