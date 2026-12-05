@@ -402,7 +402,8 @@ button {
   border-radius: 20px;
 }
 
-.campo-data {
+.campo-data,
+.campo-texto {
   width: 100%;
   min-height: 60px;
   padding: 0 16px;
@@ -806,4 +807,46 @@ button {
   font-weight: 900;
   text-align: center;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+}
+
+.campo-texto {
+  font-weight: 700;
+}
+
+.campo-texto::placeholder {
+  color: var(--texto-fraco);
+  font-weight: 400;
+}
+
+/* ---------- CONFIRMAR PEDIDO (página da Lara) ---------- */
+
+.caixa-status {
+  margin: 8px 20px 0;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--cartao);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.caixa-status.ok {
+  background: #bfe3c4;
+  color: #10331a;
+}
+
+.caixa-status h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.caixa-status p {
+  font-size: 18px;
+}
+
+.campo-senha {
+  letter-spacing: .3em;
+  font-size: 28px;
+  text-align: center;
 }

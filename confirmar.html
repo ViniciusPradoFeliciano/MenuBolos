@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#24140f">
+  <meta name="robots" content="noindex">
+  <title>Confirmar pedido | Lara Bolos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="topo">
+    <a href="index.html" class="marca">Lara Bolos</a>
+  </header>
+
+  <main>
+    <section class="tela">
+
+      <!-- Link quebrado ou incompleto -->
+      <div class="bloco" id="semPedido" hidden>
+        <h1 class="titulo-tela">Não achamos este pedido</h1>
+        <p class="texto-apoio">O link parece incompleto. Abra de novo o link que chegou no WhatsApp.</p>
+        <a href="index.html" class="btn btn-principal btn-grande">Ver os bolos</a>
+      </div>
+
+      <div id="comPedido" hidden>
+
+        <!-- O que todo mundo vê -->
+        <div class="caixa-status" id="caixaEspera">
+          <span class="etiqueta" id="numeroPedido"></span>
+          <h1>Aguarde a confirmação da Lara</h1>
+          <p>Ela confere o pedido e responde no seu WhatsApp com o valor.</p>
+        </div>
+
+        <div class="bloco">
+          <h2 class="titulo-tela">O pedido</h2>
+          <p class="texto-apoio" id="nomeCliente"></p>
+          <div id="listaBolos" class="lista-pedido"></div>
+        </div>
+
+        <!-- Só para a Lara: senha -->
+        <div class="bloco caixa-preco" id="passoSenha">
+          <h2>É a Lara?</h2>
+          <p>A senha deste pedido chegou no seu WhatsApp.</p>
+          <label class="rotulo" for="senha">Senha</label>
+          <input type="text" id="senha" class="campo-texto campo-senha" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="0000">
+          <p class="aviso" id="avisoSenha" hidden></p>
+          <button class="btn btn-principal btn-grande" id="btnEntrar">Entrar</button>
+        </div>
+
+        <!-- Só para a Lara: valor e confirmação -->
+        <div class="bloco caixa-preco" id="passoValor" hidden>
+          <h2>Senha certa!</h2>
+          <label class="rotulo" for="valor">Valor do pedido (R$)</label>
+          <input type="text" id="valor" class="campo-texto" inputmode="decimal" placeholder="Ex.: 150,00">
+          <label class="rotulo" for="recado">Recado (não é obrigatório)</label>
+          <input type="text" id="recado" class="campo-texto" placeholder="Ex.: Pix: 19 98140-9015">
+          <p class="aviso" id="avisoValor" hidden></p>
+          <button class="btn btn-principal btn-grande" id="btnConfirmar">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6L4 20z"/></svg>
+            Enviar confirmação
+          </button>
+          <p class="nota">O WhatsApp abre na conversa com o cliente, com tudo escrito. É só tocar em enviar.</p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script src="confirmar.js"></script>
+</body>
+
+</html>
