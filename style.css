@@ -845,3 +845,73 @@ button {
   font-size: 18px;
 }
 
+
+/* ---------- MEUS PEDIDOS (página da Lara) ---------- */
+
+.lista-lara {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cartao-lara {
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--cartao);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lara-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lara-topo h3 {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.selo {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--destaque);
+  color: var(--destaque-escuro);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.selo-ok {
+  background: #bfe3c4;
+  color: #10331a;
+}
+
+.lara-linha {
+  font-size: 18px;
+  color: var(--texto-suave);
+}
+
+.lara-forte {
+  font-weight: 900;
+  color: var(--texto);
+}
+
+.nota-esquerda {
+  text-align: left;
+  font-size: 17px;
+}
+
+.btn-texto {
+  min-height: 48px;
+  border: none;
+  background: transparent;
+  color: var(--texto-suave);
+  font: 700 17px "Lato", sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}

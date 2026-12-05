@@ -622,12 +622,18 @@ function mudarItem(i) {
   irPara("montar");
 }
 
-// Link curto para a Lara passar o valor: só número do pedido, WhatsApp e primeiro nome
+// Link curto para a Lara passar o valor: número do pedido, WhatsApp, primeiro nome
+// e dia da entrega
 // do cliente (os bolos já estão na mensagem). Sem "#", que o WhatsApp
 // do iPhone corta. Fica no mesmo site do cardápio (Netlify ou GitHub Pages).
 function linkConfirmar(numero, nome, fone) {
   const u = new URL("confirmar", location.href);
-  u.search = new URLSearchParams({ p: numero, t: fone, n: nome.split(/\s+/)[0] }).toString();
+  // d = dia e mês da entrega mais próxima (ex.: 0812), para a lista da Lara
+  const primeira = pedido.map((i) => i.data).filter(Boolean).sort()[0] || "";
+  const [, mes, dia] = primeira.split("-");
+  const params = { p: numero, t: fone, n: nome.split(/\s+/)[0] };
+  if (dia && mes) params.d = dia + mes;
+  u.search = new URLSearchParams(params).toString();
   u.hash = "";
   return u.href;
 }
@@ -655,7 +661,7 @@ function mensagemPedido(numero, nome, linkConfirmar) {
   });
   msg += "Pode me passar o valor? Desde já, agradeço! 😊\n\n";
   // o link fica sozinho na última linha, sem emoji encostado, para não quebrar
-  msg += `💰 Para a Lara passar o valor, toque aqui:\n${linkConfirmar}`;
+  msg += `🔒 Só para a Lara (para enviar o orçamento):\n${linkConfirmar}`;
   return msg;
 }
 

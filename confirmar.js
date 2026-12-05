@@ -5,13 +5,7 @@
 // pode enviar o valor. Nos outros aparece "Aguarde a Lara enviar o valor".
 // =========================================================
 
-const $ = (id) => document.getElementById(id);
-const CHAVE_CELULAR = "laraBolosCelular";
-
-// Hash SHA-256 da chave do link de ativação. A chave em si não fica
-// no código: só quem tem o link de ativação consegue ativar um celular.
-// Para trocar a chave (e desativar os celulares), gere outra e troque este hash.
-const HASH_CHAVE = "30754b366f33e55c3808864346b738f8d9869246ab5b80e9c06729ed988c5605";
+// Funções comuns (chave, lista de pedidos) ficam em lara.js.
 
 let pedido = null;
 
@@ -21,34 +15,7 @@ function lerLink() {
   const n = (q.get("p") || "").replace(/\D/g, "");
   const t = (q.get("t") || "").replace(/\D/g, "");
   if (!n || t.length < 10) throw new Error("pedido inválido");
-  return { n, t, c: (q.get("n") || "").trim() };
-}
-
-function criar(tag, attrs = {}, filhos = []) {
-  const el = document.createElement(tag);
-  Object.entries(attrs).forEach(([k, v]) => {
-    if (k === "class") el.className = v;
-    else if (k === "text") el.textContent = v;
-    else el.setAttribute(k, v);
-  });
-  filhos.forEach((f) => el.append(f));
-  return el;
-}
-
-function chaveGuardada() {
-  try { return localStorage.getItem(CHAVE_CELULAR) || ""; } catch (e) { return ""; }
-}
-
-// Confere a chave comparando o hash dela com o guardado no código.
-async function chaveCerta(chave) {
-  if (!chave || !(window.crypto && crypto.subtle)) return false;
-  try {
-    const dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(chave));
-    const hex = Array.from(new Uint8Array(dig), (b) => b.toString(16).padStart(2, "0")).join("");
-    return hex === HASH_CHAVE;
-  } catch (e) {
-    return false;
-  }
+  return { n, t, c: (q.get("n") || "").trim(), entrega: entregaISO(q.get("d")) };
 }
 
 // ---------- ATIVAÇÃO ----------
@@ -60,7 +27,8 @@ async function ativar(chave) {
     try { localStorage.setItem(CHAVE_CELULAR, chave); } catch (e) { /* sem armazenamento */ }
     $("ativacao").classList.add("ok");
     $("ativacaoTitulo").textContent = "Pronto! Celular ativado.";
-    $("ativacaoTexto").textContent = "Agora, quando abrir o link de um pedido neste celular, você pode mandar o valor para o cliente.";
+    $("ativacaoTexto").textContent = "Agora, quando abrir o link de um pedido neste celular, você pode mandar o valor para o cliente. Os pedidos que você abrir ficam em Meus pedidos.";
+    $("btnMeusPedidosAtivacao").hidden = false;
   } else {
     $("ativacaoTitulo").textContent = "Este link de ativação não funcionou";
     $("ativacaoTexto").textContent = "Peça um link novo para quem cuida do site.";
@@ -76,9 +44,13 @@ function mostrarPedido() {
 }
 
 async function liberarParaLara() {
-  if (await chaveCerta(chaveGuardada())) {
+  if (await celularAtivado()) {
     $("caixaEspera").hidden = true;
     $("passoValor").hidden = false;
+    $("linkMeusPedidos").hidden = false;
+    const salvo = guardarPedidoLara({ n: pedido.n, t: pedido.t, c: pedido.c, entrega: pedido.entrega || undefined });
+    if (salvo.valor) $("valor").value = salvo.valor;
+    if (salvo.status === "enviado") $("jaEnviado").hidden = false;
   }
 }
 
@@ -106,7 +78,9 @@ function confirmar() {
   }
   aviso("avisoValor", "");
   const texto = mensagemConfirmacao(valor, $("recado").value.trim());
-  window.open(`https://wa.me/${pedido.t.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`, "_blank");
+  guardarPedidoLara({ n: pedido.n, status: "enviado", valor, enviadoEm: new Date().toISOString() });
+  $("jaEnviado").hidden = false;
+  window.open(linkWhatsCliente(pedido.t, texto), "_blank");
 }
 
 // ---------- COMEÇAR ----------
