@@ -11,7 +11,7 @@ const CHAVE_CELULAR = "laraBolosCelular";
 // Hash SHA-256 da chave do link de ativação. A chave em si não fica
 // no código: só quem tem o link de ativação consegue ativar um celular.
 // Para trocar a chave (e desativar os celulares), gere outra e troque este hash.
-const HASH_CHAVE = "eeb15c06c247578f4e0ae868ce3ff706e8e6fc76b39525b9c51c6dc4030bf0ea";
+const HASH_CHAVE = "30754b366f33e55c3808864346b738f8d9869246ab5b80e9c06729ed988c5605";
 
 const hash = location.hash.replace("#", "");
 let pedido = null;
@@ -125,8 +125,13 @@ function confirmar() {
 }
 
 // ---------- COMEÇAR ----------
-if (hash.startsWith("ativar=")) {
-  ativar(decodeURIComponent(hash.slice("ativar=".length)));
+// A chave pode vir depois de "#ativar=" ou de "?ativar=".
+// Só letras e números contam: espaços ou pontuação colados ao copiar são ignorados.
+const ativarNoLink = (location.hash + "&" + location.search).match(/ativar=([^&]*)/);
+if (ativarNoLink) {
+  let chave = ativarNoLink[1];
+  try { chave = decodeURIComponent(chave); } catch (e) { /* mantém como veio */ }
+  ativar(chave.replace(/[^A-Za-z0-9]/g, ""));
 } else {
   try {
     pedido = lerLink(hash);
