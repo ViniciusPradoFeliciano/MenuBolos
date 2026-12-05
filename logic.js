@@ -7,6 +7,7 @@
 
 const TELEFONE = "5519981409015";
 const CHAVE_PEDIDO = "laraBolosPedido";
+const CHAVE_CLIENTE = "laraBolosCliente";
 
 // Horário limite para pedir entrega no mesmo dia.
 // Depois desta hora (horário de Brasília), o dia de hoje fica
@@ -621,8 +622,48 @@ function mudarItem(i) {
   irPara("montar");
 }
 
-function mensagemPedido() {
-  let msg = "Olá, Lara! Quero fazer este pedido:\n\n";
+// Endereço da página de confirmação, no mesmo site do cardápio
+// (Netlify ou GitHub Pages).
+function enderecoConfirmar() {
+  const u = new URL("confirmar.html", location.href);
+  u.hash = "";
+  u.search = "";
+  return u.href;
+}
+
+// Texto → base64 que pode ir num link (aceita acentos).
+function paraLink(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = "";
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function soDigitos(t) {
+  return (t || "").replace(/\D/g, "");
+}
+
+// Número do pedido: 5 dígitos, fácil de falar.
+function novoNumeroPedido() {
+  return String(Math.floor(10000 + Math.random() * 90000));
+}
+
+function dadosConfirmacao(numero, nome, fone) {
+  return paraLink({
+    v: 1,
+    n: numero,
+    c: nome,
+    t: fone,
+    b: pedido.map((item) => {
+      const info = infoItem(item);
+      return { nome: info.nome, serve: info.serve, linhas: info.linhas, data: formatarData(item.data) };
+    })
+  });
+}
+
+function mensagemPedido(numero, nome, linkConfirmar) {
+  let msg = `Olá, Lara! Aqui é ${nome}. Quero fazer este pedido:\n\n`;
+  msg += `*Pedido nº ${numero}*\n\n`;
   pedido.forEach((item, i) => {
     const info = infoItem(item);
     msg += `*Bolo ${i + 1}: ${info.nome}*\n`;
@@ -632,8 +673,23 @@ function mensagemPedido() {
     });
     msg += `Entrega: ${formatarData(item.data)}\n\n`;
   });
-  msg += "Pode me passar o valor?";
+  msg += "Pode me passar o valor?\n\n";
+  msg += `Para confirmar o pedido: ${linkConfirmar}`;
   return msg;
+}
+
+function carregarCliente() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CHAVE_CLIENTE) || "{}");
+    $("clienteNome").value = c.nome || "";
+    $("clienteFone").value = c.fone || "";
+  } catch (e) { /* nada salvo */ }
+}
+
+function salvarCliente(nome, fone) {
+  try {
+    localStorage.setItem(CHAVE_CLIENTE, JSON.stringify({ nome, fone }));
+  } catch (e) { /* sem armazenamento */ }
 }
 
 $("btnEnviar").addEventListener("click", () => {
@@ -644,11 +700,30 @@ $("btnEnviar").addEventListener("click", () => {
     avisar("Tem bolo com um dia que não dá mais. Toque em Mudar e escolha outro dia.");
     return;
   }
-  window.open(linkWhatsApp(mensagemPedido()), "_blank");
+  const nome = $("clienteNome").value.trim();
+  let fone = soDigitos($("clienteFone").value);
+  if (!nome) {
+    avisar("Escreva seu nome.");
+    $("clienteNome").focus();
+    return;
+  }
+  if (fone.length < 10 || fone.length > 13) {
+    avisar("Escreva seu WhatsApp com DDD. Exemplo: 19 98888-7777");
+    $("clienteFone").focus();
+    return;
+  }
+  salvarCliente(nome, $("clienteFone").value.trim());
+  if (fone.length <= 11) fone = "55" + fone;
+
+  const numero = novoNumeroPedido();
+  const dados = dadosConfirmacao(numero, nome, fone);
+  const link = `${enderecoConfirmar()}#${dados}`;
+  window.open(linkWhatsApp(mensagemPedido(numero, nome, link)), "_blank");
 });
 
 // ------------------------
 // COMEÇAR
 // ------------------------
+carregarCliente();
 atualizarContador();
 mostrarTela();
