@@ -622,7 +622,7 @@ function mudarItem(i) {
   irPara("montar");
 }
 
-// Link curto de confirmação: só número do pedido, WhatsApp e primeiro nome
+// Link curto para a Lara passar o valor: só número do pedido, WhatsApp e primeiro nome
 // do cliente (os bolos já estão na mensagem). Sem "#", que o WhatsApp
 // do iPhone corta. Fica no mesmo site do cardápio (Netlify ou GitHub Pages).
 function linkConfirmar(numero, nome, fone) {
@@ -654,7 +654,7 @@ function mensagemPedido(numero, nome, linkConfirmar) {
     msg += `Entrega: ${formatarData(item.data)}\n\n`;
   });
   msg += "Pode me passar o valor?\n\n";
-  msg += `Para confirmar o pedido:\n${linkConfirmar}`;
+  msg += `Para a Lara passar o valor:\n${linkConfirmar}`;
   return msg;
 }
 

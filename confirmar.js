@@ -1,8 +1,8 @@
 // =========================================================
-// Lara Bolos — página de confirmação do pedido
+// Lara Bolos — página para a Lara passar o valor do pedido
 // O pedido vem no próprio link: confirmar?p=<número>&t=<WhatsApp>&n=<nome>.
 // Só o celular da Lara, ativado uma vez pelo link de ativação,
-// pode confirmar. Nos outros aparece "Aguarde a confirmação da Lara".
+// pode enviar o valor. Nos outros aparece "Aguarde a Lara enviar o valor".
 // =========================================================
 
 const $ = (id) => document.getElementById(id);
@@ -60,7 +60,7 @@ async function ativar(chave) {
     try { localStorage.setItem(CHAVE_CELULAR, chave); } catch (e) { /* sem armazenamento */ }
     $("ativacao").classList.add("ok");
     $("ativacaoTitulo").textContent = "Pronto! Celular ativado.";
-    $("ativacaoTexto").textContent = "Agora, quando abrir o link de um pedido neste celular, você pode confirmar e mandar o valor para o cliente.";
+    $("ativacaoTexto").textContent = "Agora, quando abrir o link de um pedido neste celular, você pode mandar o valor para o cliente.";
   } else {
     $("ativacaoTitulo").textContent = "Este link de ativação não funcionou";
     $("ativacaoTexto").textContent = "Peça um link novo para quem cuida do site.";
@@ -72,7 +72,7 @@ function mostrarPedido() {
   $("comPedido").hidden = false;
   $("numeroPedido").textContent = `Pedido nº ${pedido.n}`;
   $("nomeCliente").textContent = `${pedido.c ? "Cliente: " + pedido.c + ". " : ""}Os bolos estão na mensagem do WhatsApp.`;
-  $("tituloConfirmar").textContent = `Confirmar pedido nº ${pedido.n}`;
+  $("tituloConfirmar").textContent = `Valor do pedido nº ${pedido.n}`;
 }
 
 async function liberarParaLara() {
@@ -89,10 +89,9 @@ function aviso(id, texto) {
 
 function mensagemConfirmacao(valor, recado) {
   let msg = `Olá${pedido.c ? ", " + pedido.c : ""}! Aqui é a Lara.\n\n`;
-  msg += `*Seu pedido nº ${pedido.n} está confirmado!*\n`;
-  msg += `*Valor: R$ ${valor}*\n`;
+  msg += `O valor do seu pedido nº ${pedido.n} é *R$ ${valor}*.\n`;
   if (recado) msg += `\n${recado}\n`;
-  msg += "\nObrigada pela preferência!";
+  msg += "\nQualquer dúvida, é só me chamar aqui.";
   return msg;
 }
 
