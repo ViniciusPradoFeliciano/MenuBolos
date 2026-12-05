@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#24140f">
+  <meta name="robots" content="noindex">
+  <title>Meus pedidos | Lara Bolos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="topo">
+    <a href="index.html" class="marca">Lara Bolos</a>
+  </header>
+
+  <main>
+    <section class="tela">
+
+      <!-- Celular não ativado -->
+      <div class="bloco" id="naoAtivado" hidden>
+        <h1 class="titulo-tela">Esta página é só da Lara</h1>
+        <p class="texto-apoio">Ela aparece no celular que foi ativado pelo link de ativação.</p>
+        <a href="index.html" class="btn btn-principal btn-grande">Ver os bolos</a>
+      </div>
+
+      <div id="paginaLara" hidden>
+        <div class="bloco">
+          <h1 class="titulo-tela">Meus pedidos</h1>
+          <p class="texto-apoio" id="resumoPedidos"></p>
+          <p class="nota nota-esquerda">Aparecem aqui os pedidos que você abriu neste celular pelo link da mensagem.</p>
+        </div>
+
+        <div class="bloco" id="blocoAguardando">
+          <h2 class="subtitulo">Falta mandar o valor</h2>
+          <div class="lista-lara" id="listaAguardando"></div>
+        </div>
+
+        <div class="bloco" id="blocoEnviados">
+          <h2 class="subtitulo">Valor já enviado</h2>
+          <div class="lista-lara" id="listaEnviados"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script src="lara.js"></script>
+  <script src="pedidos.js"></script>
+</body>
+
+</html>
