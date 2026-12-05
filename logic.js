@@ -9,11 +9,6 @@ const TELEFONE = "5519981409015";
 const CHAVE_PEDIDO = "laraBolosPedido";
 const CHAVE_CLIENTE = "laraBolosCliente";
 
-// Site no Netlify: é lá que roda a função que manda a senha para a Lara
-// e a página de confirmação. Assim funciona mesmo se o cardápio for
-// aberto pelo GitHub Pages.
-const SITE_NETLIFY = "https://menudebolos.netlify.app";
-
 // Horário limite para pedir entrega no mesmo dia.
 // Depois desta hora (horário de Brasília), o dia de hoje fica
 // bloqueado e só dá para escolher a partir de amanhã.
@@ -627,10 +622,13 @@ function mudarItem(i) {
   irPara("montar");
 }
 
-// Endereço base para a confirmação: o próprio site se já estiver no
-// Netlify (inclusive nas prévias), senão o endereço principal do Netlify.
-function baseNetlify() {
-  return location.hostname.endsWith("netlify.app") ? location.origin : SITE_NETLIFY;
+// Endereço da página de confirmação, no mesmo site do cardápio
+// (Netlify ou GitHub Pages).
+function enderecoConfirmar() {
+  const u = new URL("confirmar.html", location.href);
+  u.hash = "";
+  u.search = "";
+  return u.href;
 }
 
 // Texto → base64 que pode ir num link (aceita acentos).
@@ -680,21 +678,6 @@ function mensagemPedido(numero, nome, linkConfirmar) {
   return msg;
 }
 
-// Pede para a função do Netlify mandar a senha do pedido para a Lara.
-// Se falhar, o pedido sai do mesmo jeito.
-function pedirSenhaParaLara(dados) {
-  try {
-    fetch(baseNetlify() + "/.netlify/functions/senha-pedido", {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ acao: "enviar", dados }),
-      keepalive: true
-    }).catch(() => {});
-  } catch (e) {
-    // sem internet ou sem função: segue o envio normal
-  }
-}
-
 function carregarCliente() {
   try {
     const c = JSON.parse(localStorage.getItem(CHAVE_CLIENTE) || "{}");
@@ -734,9 +717,8 @@ $("btnEnviar").addEventListener("click", () => {
 
   const numero = novoNumeroPedido();
   const dados = dadosConfirmacao(numero, nome, fone);
-  const link = `${baseNetlify()}/confirmar.html#${dados}`;
+  const link = `${enderecoConfirmar()}#${dados}`;
   window.open(linkWhatsApp(mensagemPedido(numero, nome, link)), "_blank");
-  pedirSenhaParaLara(dados);
 });
 
 // ------------------------

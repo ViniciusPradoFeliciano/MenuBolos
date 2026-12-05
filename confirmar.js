@@ -1,17 +1,20 @@
 // =========================================================
 // Lara Bolos — página de confirmação do pedido
 // O pedido vem no próprio link (depois do "#").
-// Sem a senha: mostra "Aguarde a confirmação da Lara".
-// Com a senha certa: a Lara digita o valor e manda a confirmação
-// pelo WhatsApp do cliente.
+// Só o celular da Lara, ativado uma vez pelo link de ativação,
+// pode confirmar. Nos outros aparece "Aguarde a confirmação da Lara".
 // =========================================================
 
 const $ = (id) => document.getElementById(id);
-const FUNCAO = "/.netlify/functions/senha-pedido";
+const CHAVE_CELULAR = "laraBolosCelular";
 
-const dados = location.hash.replace("#", "");
+// Hash SHA-256 da chave do link de ativação. A chave em si não fica
+// no código: só quem tem o link de ativação consegue ativar um celular.
+// Para trocar a chave (e desativar os celulares), gere outra e troque este hash.
+const HASH_CHAVE = "eeb15c06c247578f4e0ae868ce3ff706e8e6fc76b39525b9c51c6dc4030bf0ea";
+
+const hash = location.hash.replace("#", "");
 let pedido = null;
-let senhaCerta = "";
 
 function lerLink(texto) {
   const b64 = texto.replace(/-/g, "+").replace(/_/g, "/");
@@ -33,6 +36,39 @@ function criar(tag, attrs = {}, filhos = []) {
   return el;
 }
 
+function chaveGuardada() {
+  try { return localStorage.getItem(CHAVE_CELULAR) || ""; } catch (e) { return ""; }
+}
+
+// Confere a chave comparando o hash dela com o guardado no código.
+async function chaveCerta(chave) {
+  if (!chave || !(window.crypto && crypto.subtle)) return false;
+  try {
+    const dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(chave));
+    const hex = Array.from(new Uint8Array(dig), (b) => b.toString(16).padStart(2, "0")).join("");
+    return hex === HASH_CHAVE;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ---------- ATIVAÇÃO ----------
+async function ativar(chave) {
+  $("ativacao").hidden = false;
+  // tira a chave do endereço para não ficar no histórico
+  history.replaceState(null, "", location.pathname);
+  if (await chaveCerta(chave)) {
+    try { localStorage.setItem(CHAVE_CELULAR, chave); } catch (e) { /* sem armazenamento */ }
+    $("ativacao").classList.add("ok");
+    $("ativacaoTitulo").textContent = "Pronto! Celular ativado.";
+    $("ativacaoTexto").textContent = "Agora, quando abrir o link de um pedido neste celular, você pode confirmar e mandar o valor para o cliente.";
+  } else {
+    $("ativacaoTitulo").textContent = "Este link de ativação não funcionou";
+    $("ativacaoTexto").textContent = "Peça um link novo para quem cuida do site.";
+  }
+}
+
+// ---------- PEDIDO ----------
 function mostrarPedido() {
   $("comPedido").hidden = false;
   $("numeroPedido").textContent = `Pedido nº ${pedido.n}`;
@@ -51,41 +87,16 @@ function mostrarPedido() {
     ])));
 }
 
+async function liberarParaLara() {
+  if (await chaveCerta(chaveGuardada())) {
+    $("caixaEspera").hidden = true;
+    $("passoValor").hidden = false;
+  }
+}
+
 function aviso(id, texto) {
   $(id).textContent = texto;
   $(id).hidden = !texto;
-}
-
-async function entrar() {
-  const senha = $("senha").value.replace(/\D/g, "");
-  if (senha.length !== 4) {
-    aviso("avisoSenha", "A senha tem 4 números.");
-    return;
-  }
-  aviso("avisoSenha", "");
-  $("btnEntrar").disabled = true;
-  $("btnEntrar").textContent = "Conferindo...";
-  try {
-    const r = await fetch(FUNCAO, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ acao: "validar", dados, senha })
-    });
-    const j = await r.json();
-    if (j.ok) {
-      senhaCerta = senha;
-      $("passoSenha").hidden = true;
-      $("passoValor").hidden = false;
-      $("caixaEspera").hidden = true;
-      $("valor").focus();
-    } else {
-      aviso("avisoSenha", "Senha errada. Confira no seu WhatsApp e tente de novo.");
-    }
-  } catch (e) {
-    aviso("avisoSenha", "Sem conexão agora. Tente de novo daqui a pouco.");
-  }
-  $("btnEntrar").disabled = false;
-  $("btnEntrar").textContent = "Entrar";
 }
 
 function mensagemConfirmacao(valor, recado) {
@@ -102,7 +113,6 @@ function mensagemConfirmacao(valor, recado) {
 }
 
 function confirmar() {
-  if (!senhaCerta) return;
   const valor = $("valor").value.trim().replace(/^R\$\s*/i, "");
   if (!/\d/.test(valor)) {
     aviso("avisoValor", "Escreva o valor do pedido.");
@@ -114,14 +124,18 @@ function confirmar() {
   window.open(`https://wa.me/${pedido.t.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`, "_blank");
 }
 
-try {
-  pedido = lerLink(dados);
-  mostrarPedido();
-} catch (e) {
-  $("semPedido").hidden = false;
+// ---------- COMEÇAR ----------
+if (hash.startsWith("ativar=")) {
+  ativar(decodeURIComponent(hash.slice("ativar=".length)));
+} else {
+  try {
+    pedido = lerLink(hash);
+    mostrarPedido();
+    liberarParaLara();
+  } catch (e) {
+    $("semPedido").hidden = false;
+  }
 }
 
-$("btnEntrar").addEventListener("click", entrar);
-$("senha").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar(); });
 $("btnConfirmar").addEventListener("click", confirmar);
 window.addEventListener("hashchange", () => location.reload());

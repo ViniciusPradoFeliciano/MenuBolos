@@ -24,6 +24,12 @@
   <main>
     <section class="tela">
 
+      <!-- Ativação do celular da Lara -->
+      <div class="caixa-status" id="ativacao" hidden>
+        <h1 id="ativacaoTitulo">Ativando este celular...</h1>
+        <p id="ativacaoTexto">Aguarde um instante.</p>
+      </div>
+
       <!-- Link quebrado ou incompleto -->
       <div class="bloco" id="semPedido" hidden>
         <h1 class="titulo-tela">Não achamos este pedido</h1>
@@ -46,19 +52,9 @@
           <div id="listaBolos" class="lista-pedido"></div>
         </div>
 
-        <!-- Só para a Lara: senha -->
-        <div class="bloco caixa-preco" id="passoSenha">
-          <h2>É a Lara?</h2>
-          <p>A senha deste pedido chegou no seu WhatsApp.</p>
-          <label class="rotulo" for="senha">Senha</label>
-          <input type="text" id="senha" class="campo-texto campo-senha" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="0000">
-          <p class="aviso" id="avisoSenha" hidden></p>
-          <button class="btn btn-principal btn-grande" id="btnEntrar">Entrar</button>
-        </div>
-
         <!-- Só para a Lara: valor e confirmação -->
         <div class="bloco caixa-preco" id="passoValor" hidden>
-          <h2>Senha certa!</h2>
+          <h2>Confirmar este pedido</h2>
           <label class="rotulo" for="valor">Valor do pedido (R$)</label>
           <input type="text" id="valor" class="campo-texto" inputmode="decimal" placeholder="Ex.: 150,00">
           <label class="rotulo" for="recado">Recado (não é obrigatório)</label>
