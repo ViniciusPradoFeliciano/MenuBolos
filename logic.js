@@ -622,21 +622,14 @@ function mudarItem(i) {
   irPara("montar");
 }
 
-// Endereço da página de confirmação, no mesmo site do cardápio
-// (Netlify ou GitHub Pages).
-function enderecoConfirmar() {
-  const u = new URL("confirmar.html", location.href);
+// Link curto de confirmação: só número do pedido, WhatsApp e primeiro nome
+// do cliente (os bolos já estão na mensagem). Sem "#", que o WhatsApp
+// do iPhone corta. Fica no mesmo site do cardápio (Netlify ou GitHub Pages).
+function linkConfirmar(numero, nome, fone) {
+  const u = new URL("confirmar", location.href);
+  u.search = new URLSearchParams({ p: numero, t: fone, n: nome.split(/\s+/)[0] }).toString();
   u.hash = "";
-  u.search = "";
   return u.href;
-}
-
-// Texto → base64 que pode ir num link (aceita acentos).
-function paraLink(obj) {
-  const bytes = new TextEncoder().encode(JSON.stringify(obj));
-  let bin = "";
-  bytes.forEach((b) => { bin += String.fromCharCode(b); });
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 function soDigitos(t) {
@@ -646,19 +639,6 @@ function soDigitos(t) {
 // Número do pedido: 5 dígitos, fácil de falar.
 function novoNumeroPedido() {
   return String(Math.floor(10000 + Math.random() * 90000));
-}
-
-function dadosConfirmacao(numero, nome, fone) {
-  return paraLink({
-    v: 1,
-    n: numero,
-    c: nome,
-    t: fone,
-    b: pedido.map((item) => {
-      const info = infoItem(item);
-      return { nome: info.nome, serve: info.serve, linhas: info.linhas, data: formatarData(item.data) };
-    })
-  });
 }
 
 function mensagemPedido(numero, nome, linkConfirmar) {
@@ -674,7 +654,7 @@ function mensagemPedido(numero, nome, linkConfirmar) {
     msg += `Entrega: ${formatarData(item.data)}\n\n`;
   });
   msg += "Pode me passar o valor?\n\n";
-  msg += `Para confirmar o pedido: ${linkConfirmar}`;
+  msg += `Para confirmar o pedido:\n${linkConfirmar}`;
   return msg;
 }
 
@@ -716,9 +696,7 @@ $("btnEnviar").addEventListener("click", () => {
   if (fone.length <= 11) fone = "55" + fone;
 
   const numero = novoNumeroPedido();
-  const dados = dadosConfirmacao(numero, nome, fone);
-  const link = `${enderecoConfirmar()}#${dados}`;
-  window.open(linkWhatsApp(mensagemPedido(numero, nome, link)), "_blank");
+  window.open(linkWhatsApp(mensagemPedido(numero, nome, linkConfirmar(numero, nome, fone))), "_blank");
 });
 
 // ------------------------
